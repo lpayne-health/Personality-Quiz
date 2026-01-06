@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Quiz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .quiz-container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 90%;
+      max-width: 600px;
+      padding: 20px 30px;
+      text-align: center;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #e3eaf2;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .options button:hover {
+      background: #d0ddec;
+    }
+
+    .nav-buttons {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .nav-buttons button {
+      flex: 1;
+      margin: 0 5px;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .back-btn {
+      background: #f2dede;
+    }
+
+    .back-btn:hover {
+      background: #e4c4c4;
+    }
+
+    .next-btn {
+      background: #d9edf7;
+    }
+
+    .next-btn:hover {
+      background: #bcdff1;
+    }
+
+    .result {
+      font-size: 18px;
+      padding: 20px;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container" id="quiz">
+    <h2 id="question">Loading...</h2>
+    <div class="options" id="options"></div>
+    <div class="nav-buttons">
+      <button class="back-btn" onclick="prevQuestion()" style="display:none;">⬅ Back</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      // ✅ Paste your full 40-question array here!
+      // Example structure:
+{
+        text: "1 Which word describes you best?",
+        options: [
+          { answer: "Adventurous", category: "B" },
+          { answer: "Adaptable", category: "D" },
+          { answer: "Animated", category: "A" },
+          { answer: "Analytical", category: "C" }
+        ]
+      },
+      {
+        text: "2 Pick the word that fits you:",
+        options: [
+          { answer: "Persistent", category: "C" },
+          { answer: "Playful", category: "A" },
+          { answer: "Persuasive", category: "B" },
+          { answer: "Peaceful", category: "D" }
+        ]
+      },
+      {
+        text: "3 Choose a word:",
+        options: [
+          { answer: "Submissive", category: "D" },
+          { answer: "Self sacrificing", category: "C" },
+          { answer: "Sociable", category: "A" },
+          { answer: "Strong willed", category: "B" }
+        ]
+      },
+     {
+        text: "4 Which word describes you best?",
+        options: [
+          { answer: "Considerate", category: "C" },
+          { answer: "Controlled", category: "D" },
+          { answer: "Competitive", category: "B" },
+          { answer: "Convincing", category: "A" }
+        ]
+      },
+      {
+        text: "5 Pick the word that fits you:",
+        options: [
+          { answer: "Refreshing", category: "A" },
+          { answer: "Respectful", category: "C" },
+          { answer: "Reserved", category: "D" },
+          { answer: "Resourceful", category: "B" }
+        ]
+      },
+      {
+        text: "6 Choose a word:",
+        options: [
+          { answer: "Satisfied", category: "D" },
+          { answer: "Sensitive", category: "C" },
+          { answer: "Self reliant", category: "B" },
+          { answer: "Spirited", category: "A" }
+        ]
+      }, 
+      {
+        text: "7 Which word describes you best?",
+        options: [
+          { answer: "Planner", category: "C" },
+          { answer: "Patient", category: "D" },
+          { answer: "Positive", category: "B" },
+          { answer: "Promoter", category: "A" }
+        ]
+      },
+      {
+        text: "8 Pick the word that fits you:",
+        options: [
+          { answer: "Sure", category: "B" },
+          { answer: "Spontaneous", category: "A" },
+          { answer: "Scheduled", category: "C" },
+          { answer: "Shy", category: "D" }
+        ]
+      },
+      {
+        text: "9 Choose a word:",
+        options: [
+          { answer: "Orderly", category: "C" },
+          { answer: "Obliging", category: "D" },
+          { answer: "Outspoken", category: "B" },
+          { answer: "Optimistic", category: "A" }
+        ]
+      },
+            {
+        text: "10 Which word describes you best?",
+        options: [
+          { answer: "Friendly", category: "D" },
+          { answer: "Faithful", category: "C" },
+          { answer: "Funny", category: "A" },
+          { answer: "Forceful", category: "B" }
+        ]
+      },
+      {
+        text: "11 Pick the word that fits you:",
+        options: [
+          { answer: "Daring", category: "B" },
+          { answer: "Delightful", category: "A" },
+          { answer: "Diplomatic", category: "D" },
+          { answer: "Detailed", category: "C" }
+        ]
+      },
+      {
+        text: "12 Choose a word:",
+        options: [
+          { answer: "Cheerful", category: "A" },
+          { answer: "Consistent", category: "D" },
+          { answer: "Cultured", category: "C" },
+          { answer: "Confident", category: "B" }
+        ]
+      },
+     {
+        text: "13 Which word describes you best?",
+        options: [
+          { answer: "Idealistic", category: "C" },
+          { answer: "Independent", category: "D" },
+          { answer: "Inoffensive", category: "B" },
+          { answer: "Inspiring", category: "A" }
+        ]
+      },
+      {
+        text: "14 Pick the word that fits you:",
+        options: [
+          { answer: "Demonstrative", category: "A" },
+          { answer: "Decisive", category: "B" },
+          { answer: "Dry Humor", category: "D" },
+          { answer: "Deep", category: "C" }
+        ]
+      },
+      {
+        text: "15 Choose a word:",
+        options: [
+          { answer: "Mediator", category: "D" },
+          { answer: "Musical", category: "C" },
+          { answer: "Mover", category: "B" },
+          { answer: "Mixes Easily", category: "A" }
+        ]
+      }, 
+      {
+        text: "16 Which word describes you best?",
+        options: [
+          { answer: "Thoughtful", category: "C" },
+          { answer: "Tenacious", category: "B" },
+          { answer: "Talker", category: "A" },
+          { answer: "Tolerant", category: "D" }
+        ]
+      },
+      {
+        text: "17 Pick the word that fits you:",
+        options: [
+          { answer: "Listener", category: "D" },
+          { answer: "Loyal", category: "C" },
+          { answer: "Leader", category: "B" },
+          { answer: "Lively", category: "A" }
+        ]
+      },
+      {
+        text: "18 Choose a word:",
+        options: [
+          { answer: "Contented", category: "D" },
+          { answer: "Chief", category: "B" },
+          { answer: "Chart maker", category: "C" },
+          { answer: "Cute", category: "A" }
+        ]
+      },
+      {
+        text: "19 Which word describes you best?",
+        options: [
+          { answer: "Perfectionist", category: "C" },
+          { answer: "Pleasant", category: "D" },
+          { answer: "Productive", category: "B" },
+          { answer: "Popular", category: "A" }
+        ]
+      },
+      {
+        text: "20 Pick the word that fits you:",
+        options: [
+          { answer: "Bouncy", category: "A" },
+          { answer: "Bold", category: "B" },
+          { answer: "Behaved", category: "C" },
+          { answer: "Balanced", category: "D" }
+        ]
+      },
+      {
+        text: "21 Choose a word:",
+        options: [
+          { answer: "Blank", category: "D" },
+          { answer: "Bashful", category: "C" },
+          { answer: "Brassy", category: "A" },
+          { answer: "Bossy", category: "B" }
+        ]
+      },
+     {
+        text: "22 Which word describes you best?",
+        options: [
+          { answer: "Undisciplined", category: "A" },
+          { answer: "Unsympathetic", category: "B" },
+          { answer: "Unenthusiastic", category: "D" },
+          { answer: "Unforgiving", category: "C" }
+        ]
+      },
+      {
+        text: "23 Pick the word that fits you:",
+        options: [
+          { answer: "Reticent", category: "D" },
+          { answer: "Resentful", category: "C" },
+          { answer: "Resistant", category: "B" },
+          { answer: "Repetitious", category: "A" }
+        ]
+      },
+      {
+        text: "24 Choose a word:",
+        options: [
+          { answer: "Fussy", category: "C" },
+          { answer: "Fearful", category: "D" },
+          { answer: "Forgetful", category: "A" },
+          { answer: "Frank", category: "B" }
+        ]
+      }, 
+      {
+        text: "25 Which word describes you best?",
+        options: [
+          { answer: "Impatient", category: "B" },
+          { answer: "Insecure", category: "C" },
+          { answer: "Indecisive", category: "D" },
+          { answer: "Interrupts", category: "A" }
+        ]
+      },
+      {
+        text: "26 Pick the word that fits you:",
+        options: [
+          { answer: "Unpopular", category: "C" },
+          { answer: "Uninvolved", category: "D" },
+          { answer: "Unpredictable", category: "A" },
+          { answer: "Unaffectionate", category: "B" }
+        ]
+      },
+      {
+        text: "27 Choose a word:",
+        options: [
+          { answer: "Headstrong", category: "B" },
+          { answer: "Haphazard", category: "A" },
+          { answer: "Hard to please", category: "C" },
+          { answer: "Hesistant", category: "D" }
+        ]
+      },
+            {
+        text: "28 Which word describes you best?",
+        options: [
+          { answer: "Plain", category: "D" },
+          { answer: "Pessimistic", category: "C" },
+          { answer: "Proud", category: "B" },
+          { answer: "Permissive", category: "A" }
+        ]
+      },
+      {
+        text: "29 Pick the word that fits you:",
+        options: [
+          { answer: "Angered easily", category: "A" },
+          { answer: "Aimless", category: "D" },
+          { answer: "Argumentative", category: "B" },
+          { answer: "Alienated", category: "C" }
+        ]
+      },
+      {
+        text: "30 Choose a word:",
+        options: [
+          { answer: "Naive", category: "A" },
+          { answer: "Negative attitude", category: "C" },
+          { answer: "Nervy", category: "B" },
+          { answer: "Nonchalant", category: "D" }
+        ]
+      },
+     {
+        text: "31 Which word describes you best?",
+        options: [
+          { answer: "Worrier", category: "D" },
+          { answer: "Withdrawn", category: "C" },
+          { answer: "Workaholic", category: "B" },
+          { answer: "Wants credit", category: "A" }
+        ]
+      },
+      {
+        text: "32 Pick the word that fits you:",
+        options: [
+          { answer: "Too sensitive", category: "C" },
+          { answer: "Tactless", category: "B" },
+          { answer: "Timid", category: "D" },
+          { answer: "Talkative", category: "A" }
+        ]
+      },
+      {
+        text: "33 Choose a word:",
+        options: [
+          { answer: "Doubtful", category: "D" },
+          { answer: "Disorganized", category: "A" },
+          { answer: "Domineering", category: "B" },
+          { answer: "Depressed", category: "C" }
+        ]
+      }, 
+      {
+        text: "34 Which word describes you best?",
+        options: [
+          { answer: "Inconsistent", category: "A" },
+          { answer: "Introvert", category: "C" },
+          { answer: "Intolerant", category: "B" },
+          { answer: "Indifferent", category: "D" }
+        ]
+      },
+      {
+        text: "35 Pick the word that fits you:",
+        options: [
+          { answer: "Messy", category: "A" },
+          { answer: "Moody", category: "C" },
+          { answer: "Mumbles", category: "D" },
+          { answer: "Manipulative", category: "B" }
+        ]
+      },
+      {
+        text: "36 Choose a word:",
+        options: [
+          { answer: "Slow", category: "D" },
+          { answer: "Stubborn", category: "B" },
+          { answer: "Show-off", category: "A" },
+          { answer: "Skeptical", category: "C" }
+        ]
+      },
+      {
+        text: "37 Choose a word:",
+        options: [
+          { answer: "Loner", category: "C" },
+          { answer: "Lord over others", category: "B" },
+          { answer: "Lazy", category: "D" },
+          { answer: "Loud", category: "A" }
+        ]
+      },
+            {
+        text: "38 Which word describes you best?",
+        options: [
+          { answer: "Sluggish", category: "D" },
+          { answer: "Suspicious", category: "C" },
+          { answer: "Short tempered", category: "B" },
+          { answer: "Scatterbrained", category: "A" }
+        ]
+      },
+      {
+        text: "39 Pick the word that fits you:",
+        options: [
+          { answer: "Revengeful", category: "C" },
+          { answer: "Restless", category: "A" },
+          { answer: "Reluctant", category: "D" },
+          { answer: "Rash", category: "B" }
+        ]
+      },
+      {
+        text: "40 Choose a word:",
+        options: [
+          { answer: "Compromising", category: "D" },
+          { answer: "Critical", category: "C" },
+          { answer: "Crafty", category: "B" },
+          { answer: "Changeable", category: "A" }
+        ]
+      },
+    ];
+
+    let currentQuestion = 0;
+    let scores = { A: 0, B: 0, C: 0, D: 0 };
+    let previousAnswers = [];
+
+    function loadQuestion() {
+      const questionEl = document.getElementById("question");
+      const optionsEl = document.getElementById("options");
+      const backBtn = document.querySelector(".back-btn");
+
+      // If quiz is done, show result
+      if (currentQuestion >= questions.length) {
+        showResult();
+        return;
+      }
+
+      const q = questions[currentQuestion];
+      questionEl.textContent = q.text;
+      optionsEl.innerHTML = "";
+
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.textContent = opt.answer;
+        btn.onclick = () => selectAnswer(opt.category);
+        optionsEl.appendChild(btn);
+      });
+
+      // Show/hide Back button
+      backBtn.style.display = currentQuestion > 0 ? "inline-block" : "none";
+    }
+
+    function selectAnswer(category) {
+      // If revisiting, adjust score
+      if (previousAnswers[currentQuestion]) {
+        scores[previousAnswers[currentQuestion]]--;
+      }
+      scores[category]++;
+      previousAnswers[currentQuestion] = category;
+
+      currentQuestion++;
+      loadQuestion();
+    }
+
+    function prevQuestion() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        loadQuestion();
+      }
+    }
+
+    function showResult() {
+      const quizEl = document.getElementById("quiz");
+      quizEl.innerHTML = `
+        <div class="result">
+          <h2>Your Results</h2>
+          <p>A: ${scores.A}</p>
+          <p>B: ${scores.B}</p>
+          <p>C: ${scores.C}</p>
+          <p>D: ${scores.D}</p>
+          <h3>Highest Category: ${
+            Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0]
+          }</h3>
+        </div>
+      `;
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
